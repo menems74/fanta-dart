@@ -114,11 +114,16 @@ test('incontri dell\'Invernale 2026: sfide e punti coincidono con le giornate uf
     // giornata gia' inserita dagli screenshot ma non ancora nel PDF ufficiale: si controlla al prossimo aggiornamento
     if (noi.giocatori.every((g) => !g.giornate[i]?.[0])) return;
     // la nostra squadra: la giornata e' la stessa dell'incontro
-    for (const g of noi.giocatori) assert.deepEqual(conto(inc, g.nome), g.giornate[i], `giornata ${i + 1}, ${g.nome}`);
+    // giornata mancante nel PDF (es. giocatore senza presenze) = non ha giocato
+    for (const g of noi.giocatori) assert.deepEqual(conto(inc, g.nome), g.giornate[i] ?? [0, 0], `giornata ${i + 1}, ${g.nome}`);
     // gli avversari possono avere giornate spostate (rinvii, recuperi in fondo): basta una colonna in cui tutto coincide
     const avv = inv.squadre.find((s) => s.nome === (inc.casa === NOI ? inc.ospite : inc.casa));
     const attesi = avv.giocatori.map((g) => conto(inc, g.nome));
-    const colonna = avv.giocatori[0].giornate.findIndex((_, j) => avv.giocatori.every((g, k) => g.giornate[j][0] === attesi[k][0] && g.giornate[j][1] === attesi[k][1]));
+    const colonne = Math.max(...avv.giocatori.map((g) => g.giornate.length));
+    const colonna = Array.from({ length: colonne }, (_, j) => j).find((j) => avv.giocatori.every((g, k) => {
+      const [set, tot] = g.giornate[j] ?? [0, 0];
+      return set === attesi[k][0] && tot === attesi[k][1];
+    })) ?? -1;
     assert.ok(colonna >= 0, `giornata ${i + 1}: nessuna giornata di ${avv.nome} coincide con l'incontro`);
   });
 });
