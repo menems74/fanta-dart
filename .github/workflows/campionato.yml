@@ -3,9 +3,11 @@
 # da GitHub: Actions > Aggiorna campionato > Run workflow.
 name: Aggiorna campionato
 
+# SOSPESO a dicembre 2026: l'Invernale 2026 e' finito e softdart.it e' stato rifatto senza i PDF.
+# L'automatismo va rifatto da zero sul nuovo sito; finche' non e' pronto resta solo l'avvio a mano.
 on:
-  schedule:
-    - cron: '0 1 * * *' # 01:00 UTC = le 3 di notte in Italia con l'ora legale (le 2 con l'ora solare)
+  # schedule:
+  #   - cron: '0 1 * * *' # 01:00 UTC = le 3 di notte in Italia con l'ora legale (le 2 con l'ora solare)
   workflow_dispatch:
 
 permissions:
